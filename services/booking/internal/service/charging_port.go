@@ -10,27 +10,7 @@ import (
 	"github.com/antongolenev23/voltake-services/services/booking/internal/domain"
 )
 
-func (s *Service) GetPort(
-	ctx context.Context,
-	stationID uuid.UUID,
-	portID uuid.UUID,
-) (domain.ChargingPort, error) {
-	const op = "service.GetPort"
-
-	port, err := s.repository.GetPort(
-		ctx,
-		stationID,
-		portID,
-	)
-
-	if err != nil {
-		return domain.ChargingPort{}, fmt.Errorf("%s: %w", op, err)
-	}
-
-	return port, nil
-}
-
-func (s *Service) GetPortAvailability(
+func (s *Service) GetPortFreeBookingSlots(
 	ctx context.Context,
 	portID uuid.UUID,
 	date time.Time,
@@ -63,7 +43,7 @@ func (s *Service) GetPortAvailability(
 		bookings[i].Start = bookings[i].Start.Add(-s.cfg.Booking.Buffer)
 	}
 
-	return calculateAvailableSlots(
+	return calculateFreeBookingSlots(
 		dayStart,
 		dayEnd,
 		bookings,
@@ -141,7 +121,7 @@ func (s *Service) DeletePort(
 	return nil
 }
 
-func calculateAvailableSlots(
+func calculateFreeBookingSlots(
 	start time.Time,
 	end time.Time,
 	busy []domain.TimeRange,

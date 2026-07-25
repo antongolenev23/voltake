@@ -139,7 +139,6 @@ func (p *Postgres) GetBookings(
 
 		err := rows.Scan(
 			&booking.ID,
-			&booking.UserID,
 			&booking.PortID,
 			&booking.StartTime,
 			&booking.EndTime,
@@ -172,7 +171,6 @@ func (p *Postgres) GetBooking(
 	const query = `
 		SELECT
 			b.id,
-			b.user_id,
 			b.port_id,
 			b.start_time,
 			b.end_time,
@@ -215,7 +213,6 @@ func (p *Postgres) GetBooking(
 		userID,
 	).Scan(
 		&booking.ID,
-		&booking.UserID,
 		&booking.PortID,
 		&booking.StartTime,
 		&booking.EndTime,
@@ -284,7 +281,6 @@ func (p *Postgres) CancelBooking(
 		userID,
 	).Scan(
 		&booking.ID,
-		&booking.UserID,
 		&booking.PortID,
 		&booking.StartTime,
 		&booking.EndTime,

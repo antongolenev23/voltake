@@ -16,56 +16,8 @@ import (
 	"github.com/antongolenev23/voltake-services/services/booking/internal/http-server/dto"
 )
 
-func (h *Handler) GetPort(w http.ResponseWriter, r *http.Request) {
-	const op = "handler.GetPort"
-
-	log := logger.WithRequestContext(r.Context(), h.Log, op)
-
-	stationIDParam := chi.URLParam(r, "stationID")
-	portIDParam := chi.URLParam(r, "portID")
-
-	stationID, err := uuid.Parse(stationIDParam)
-	if err != nil {
-		log.Info("invalid station id", slog.String("error", err.Error()))
-		http.Error(w, "invalid station id", http.StatusBadRequest)
-		return
-	}
-
-	portID, err := uuid.Parse(portIDParam)
-	if err != nil {
-		log.Info("invalid port id", slog.String("error", err.Error()))
-		http.Error(w, "invalid port id", http.StatusBadRequest)
-		return
-	}
-
-	ctx, cancel := context.WithTimeout(r.Context(), 3*time.Second)
-	defer cancel()
-
-	port, err := h.service.GetPort(ctx, stationID, portID)
-	if err != nil {
-		if errors.Is(err, domain.ErrPortNotFound) {
-			http.Error(w, "port not found", http.StatusNotFound)
-			return
-		}
-
-		log.Error("failed to get port", slog.String("error", err.Error()))
-		http.Error(w, "internal server error", http.StatusInternalServerError)
-		return
-	}
-
-	resp := dto.NewPortResponse(port)
-
-	w.Header().Set("Content-Type", "application/json")
-
-	if err = json.NewEncoder(w).Encode(resp); err != nil {
-		log.Error("failed to encode response", slog.String("error", err.Error()))
-		http.Error(w, "internal error", http.StatusInternalServerError)
-		return
-	}
-}
-
-func (h *Handler) GetPortAvailability(w http.ResponseWriter, r *http.Request) {
-	const op = "handler.GetPortAvailability"
+func (h *Handler) GetPortFreeBookingSlots(w http.ResponseWriter, r *http.Request) {
+	const op = "handler.GetPortFreeBookingSlots"
 
 	log := logger.WithRequestContext(r.Context(), h.Log, op)
 
@@ -84,7 +36,7 @@ func (h *Handler) GetPortAvailability(w http.ResponseWriter, r *http.Request) {
 	ctx, cancel := context.WithTimeout(r.Context(), 3*time.Second)
 	defer cancel()
 
-	slots, err := h.service.GetPortAvailability(ctx, portID, date)
+	slots, err := h.service.GetPortFreeBookingSlots(ctx, portID, date)
 	if err != nil {
 		log.Error(
 			"failed to get port availability",

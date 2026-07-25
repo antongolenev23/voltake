@@ -35,16 +35,8 @@ func (h *Handler) GetStations(w http.ResponseWriter, r *http.Request) {
 
 	stations, err := h.service.GetStations(ctx, filter)
 	if err != nil {
-		log.Error(
-			"failed to get charging stations",
-			slog.String("error", err.Error()),
-		)
-
-		http.Error(
-			w,
-			"failed to get charging stations",
-			http.StatusInternalServerError,
-		)
+		log.Error("failed to get charging stations", slog.String("error", err.Error()))
+		http.Error(w, "failed to get charging stations", http.StatusInternalServerError)
 		return
 	}
 
@@ -53,10 +45,10 @@ func (h *Handler) GetStations(w http.ResponseWriter, r *http.Request) {
 	w.Header().Set("Content-Type", "application/json")
 
 	if err := json.NewEncoder(w).Encode(resp); err != nil {
-		log.Error(
-			"failed to encode response",
+		log.Error("failed to encode response",
 			slog.String("error", err.Error()),
 		)
+		http.Error(w, "internal error", http.StatusInternalServerError)
 	}
 }
 
@@ -69,7 +61,7 @@ func (h *Handler) GetStation(w http.ResponseWriter, r *http.Request) {
 	stationID, err := uuid.Parse(stationIDParam)
 	if err != nil {
 		log.Info("invalid station id", slog.String("error", err.Error()))
-		http.Error(w, "invalid station id", http.StatusBadRequest)
+		http.Error(w, "invalid url", http.StatusBadRequest)
 		return
 	}
 

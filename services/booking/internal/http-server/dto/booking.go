@@ -24,7 +24,6 @@ func (r BookingRequest) ToDomain(userID, portID uuid.UUID) domain.Booking {
 
 type BookingResponse struct {
 	ID        uuid.UUID            `json:"id"`
-	UserID    uuid.UUID            `json:"user_id"`
 	PortID    uuid.UUID            `json:"port_id"`
 	StartTime time.Time            `json:"start_time"`
 	EndTime   time.Time            `json:"end_time"`
@@ -36,7 +35,6 @@ type BookingResponse struct {
 func NewBookingResponse(b domain.Booking) BookingResponse {
 	return BookingResponse{
 		ID:        b.ID,
-		UserID:    b.UserID,
 		PortID:    b.PortID,
 		StartTime: b.StartTime,
 		EndTime:   b.EndTime,

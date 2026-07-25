@@ -12,57 +12,6 @@ import (
 	"github.com/antongolenev23/voltake-services/services/booking/internal/domain"
 )
 
-func (p *Postgres) GetPort(
-	ctx context.Context,
-	stationID uuid.UUID,
-	portID uuid.UUID,
-) (domain.ChargingPort, error) {
-	const op = "postgres.GetPort"
-
-	const query = `
-		SELECT
-			id,
-			station_id,
-			connector_type,
-			power_kw,
-			is_active,
-			created_at
-		FROM charging_ports
-		WHERE id = $1
-		AND station_id = $2
-	`
-
-	var port domain.ChargingPort
-
-	err := p.db.QueryRow(
-		ctx,
-		query,
-		portID,
-		stationID,
-	).Scan(
-		&port.ID,
-		&port.StationID,
-		&port.ConnectorType,
-		&port.PowerKW,
-		&port.IsActive,
-		&port.CreatedAt,
-	)
-
-	if err != nil {
-		if errors.Is(err, pgx.ErrNoRows) {
-			return domain.ChargingPort{}, fmt.Errorf(
-				"%s: %w",
-				op,
-				domain.ErrPortNotFound,
-			)
-		}
-
-		return domain.ChargingPort{}, fmt.Errorf("%s: %w", op, err)
-	}
-
-	return port, nil
-}
-
 func (p *Postgres) GetBookedIntervals(
 	ctx context.Context,
 	portID uuid.UUID,

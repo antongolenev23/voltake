@@ -25,7 +25,3 @@ func NewChargingPort(id, stationID uuid.UUID, connectorType string, powerKW int)
 		CreatedAt:     time.Now(),
 	}
 }
-
-func (p *ChargingPort) CanAcceptBooking() bool {
-	return p.IsActive
-}

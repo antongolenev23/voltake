@@ -26,8 +26,7 @@ type StationsProvider interface {
 }
 
 type PortsProvider interface {
-	GetPort(ctx context.Context, stationID, portID uuid.UUID) (domain.ChargingPort, error)
-	GetPortAvailability(ctx context.Context, portID uuid.UUID, date time.Time) ([]domain.TimeRange, error)
+	GetPortFreeBookingSlots(ctx context.Context, portID uuid.UUID, date time.Time) ([]domain.TimeRange, error)
 	CreatePort(ctx context.Context, port domain.ChargingPort) (domain.ChargingPort, error)
 	ActivatePort(ctx context.Context, stationID uuid.UUID, portID uuid.UUID) (domain.ChargingPort, error)
 	DeactivatePort(ctx context.Context, stationID uuid.UUID, portID uuid.UUID) (domain.ChargingPort, error)

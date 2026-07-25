@@ -24,12 +24,14 @@ func New(h *handler.Handler, cfg *config.ConfigJWT) *chi.Mux {
 	})
 
 	r.Route("/stations", func(r chi.Router) {
+		r.Get("/{stationID}", h.GetStation)
+		r.Get("/", h.GetStations)
+
 		r.Route("/{stationID}/ports", func(r chi.Router) {
-			r.Get("/{portID}", h.GetPort)
-			r.Get("/{portID}/availability", h.GetPortAvailability)
+			r.Get("/{portID}/booking", h.GetPortFreeBookingSlots)
 
 			r.With(appmiddleware.Auth(cfg.Secret)).
-				Post("/{portID}/bookings", h.CreateBooking)
+				Post("/{portID}/booking", h.CreateBooking)
 
 			r.Group(func(r chi.Router) {
 				r.Use(appmiddleware.Auth(cfg.Secret), appmiddleware.IsAdmin)
@@ -40,9 +42,6 @@ func New(h *handler.Handler, cfg *config.ConfigJWT) *chi.Mux {
 				r.Delete("/{portID}", h.DeletePort)
 			})
 		})
-
-		r.Get("/{stationID}", h.GetStation)
-		r.Get("/", h.GetStations)
 
 		r.Group(func(r chi.Router) {
 			r.Use(appmiddleware.Auth(cfg.Secret), appmiddleware.IsAdmin)

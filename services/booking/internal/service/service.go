@@ -19,7 +19,6 @@ type StationsRepository interface {
 }
 
 type PortsRepository interface {
-	GetPort(ctx context.Context, stationID uuid.UUID, portID uuid.UUID) (domain.ChargingPort, error)
 	GetBookedIntervals(ctx context.Context, portID uuid.UUID, from time.Time, to time.Time) ([]domain.TimeRange, error)
 	CreatePort(ctx context.Context, port domain.ChargingPort) (domain.ChargingPort, error)
 	SetPortActive(ctx context.Context, stationID uuid.UUID, portID uuid.UUID, isActive bool) (domain.ChargingPort, error)
