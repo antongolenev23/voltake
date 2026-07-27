@@ -17,22 +17,18 @@ import (
 	"github.com/antongolenev23/voltake-services/services/booking/internal/http-server/router"
 	"github.com/antongolenev23/voltake-services/services/booking/internal/repository/postgres"
 	"github.com/antongolenev23/voltake-services/services/booking/internal/service"
-	"github.com/antongolenev23/voltake-services/services/booking/internal/worker"
 )
 
 type App struct {
-	cfg *config.Config
+	cfg *config.ConfigAPI
 	log *slog.Logger
 
 	db         *pgxpool.Pool
 	httpServer *http.Server
 	authClient *authclient.Client
-
-	bookingExpireWorker   *worker.BookingExpire
-	bookingCompleteWorker *worker.BookingComplete
 }
 
-func New(cfg *config.Config, log *slog.Logger) *App {
+func New(cfg *config.ConfigAPI, log *slog.Logger) *App {
 	const op = "app.New"
 
 	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
@@ -54,9 +50,6 @@ func New(cfg *config.Config, log *slog.Logger) *App {
 	service := service.New(repository, &cfg.DomainRules)
 	handlerHTTP := handler.New(service, authClient, log)
 
-	bookingExpireWorker := worker.NewBookingExpireWorker(repository, cfg)
-	bookingCompleteWorker := worker.NewBookingCompleteWorker(repository, &cfg.Worker.BookingComplete)
-
 	r := router.New(handlerHTTP, &cfg.JWT)
 
 	server := &http.Server{
@@ -68,13 +61,11 @@ func New(cfg *config.Config, log *slog.Logger) *App {
 	}
 
 	return &App{
-		cfg:                   cfg,
-		log:                   log,
-		db:                    pgxpool,
-		httpServer:            server,
-		authClient:            authClient,
-		bookingExpireWorker:   bookingExpireWorker,
-		bookingCompleteWorker: bookingCompleteWorker,
+		cfg:        cfg,
+		log:        log,
+		db:         pgxpool,
+		httpServer: server,
+		authClient: authClient,
 	}
 
 }
@@ -87,9 +78,6 @@ func (a *App) Run() {
 	)
 
 	a.runServer()
-
-	a.bookingExpireWorker.Start(ctx, a.log)
-	a.bookingCompleteWorker.Start(ctx, a.log)
 
 	defer stop()
 

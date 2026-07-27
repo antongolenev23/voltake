@@ -2,6 +2,7 @@ package postgres
 
 import (
 	"context"
+	"encoding/json"
 	"errors"
 	"fmt"
 
@@ -10,11 +11,13 @@ import (
 	"github.com/jackc/pgx/v5/pgconn"
 
 	"github.com/antongolenev23/voltake-services/services/booking/internal/domain"
+	"github.com/antongolenev23/voltake-services/services/booking/internal/repository/dto"
 )
 
 func (p *Postgres) CreateBooking(
 	ctx context.Context,
 	booking domain.Booking,
+	email string,
 ) (domain.Booking, error) {
 	const op = "postgres.CreateBooking"
 
@@ -24,6 +27,7 @@ func (p *Postgres) CreateBooking(
 	}
 	defer tx.Rollback(ctx)
 
+	// is active check
 	var isActive bool
 
 	err = tx.QueryRow(ctx, `
@@ -45,6 +49,7 @@ func (p *Postgres) CreateBooking(
 		return domain.Booking{}, fmt.Errorf("%s: %w", op, domain.ErrPortUnavailable)
 	}
 
+	//booking creating
 	var result domain.Booking
 
 	err = tx.QueryRow(ctx, `
@@ -92,6 +97,38 @@ func (p *Postgres) CreateBooking(
 		}
 
 		return domain.Booking{}, fmt.Errorf("%s: insert: %w", op, err)
+	}
+
+	// outbox event
+	payload := dto.BookingCreatedPayload{
+		BookingID: result.ID,
+		Email:     email,
+		StartTime: result.StartTime,
+		EndTime:   result.EndTime,
+	}
+
+	payloadJSON, err := json.Marshal(payload)
+	if err != nil {
+		return domain.Booking{}, fmt.Errorf("%s: marshal payload: %w", op, err)
+	}
+
+	_, err = tx.Exec(ctx, `
+		INSERT INTO outbox_events (
+			aggregate_type,
+			aggregate_id,
+			event_type,
+			payload
+		)
+		VALUES ($1, $2, $3, $4)
+	`,
+		"booking",
+		result.ID,
+		"booking.created",
+		payloadJSON,
+	)
+
+	if err != nil {
+		return domain.Booking{}, fmt.Errorf("%s: insert outbox event: %w", op, err)
 	}
 
 	if err := tx.Commit(ctx); err != nil {

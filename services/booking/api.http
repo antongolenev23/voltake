@@ -39,7 +39,7 @@ Content-Type: application/json
 
 
 ### Get charging station by id
-@stationID = 8a078fc4-853e-4108-b2a5-4ddd6df55f26
+@stationID = 29b3b1de-6bcc-4289-b0c0-99907406c89b
 
 GET {{bookingUrl}}/stations/{{stationID}}
 Content-Type: application/json
@@ -82,11 +82,7 @@ GET {{bookingUrl}}/stations/{{stationID}}/ports
 Content-Type: application/json
 
 ### Get charging port by id
-@portID = 8672dab6-5898-402e-b90c-1e56a5a19c72
-
-GET {{bookingUrl}}/stations/{{stationID}}/ports/{{portID}}
-Content-Type: application/json
-
+@portID = 37d97937-e6d5-4946-9670-e4f1e4937530
 
 ### Create charging port
 POST {{bookingUrl}}/stations/{{stationID}}/ports
@@ -123,13 +119,13 @@ Authorization: Bearer {{authToken}}
 
 ### Create booking
 
-POST {{bookingUrl}}/stations/{{stationID}}/ports/{{portID}}/bookings
+POST {{bookingUrl}}/stations/{{stationID}}/ports/{{portID}}/booking
 Content-Type: application/json
 Authorization: Bearer {{authToken}}
 
 {
-  "start_time": "2026-07-20T10:00:00Z",
-  "end_time": "2026-07-20T11:00:00Z"
+  "start_time": "2026-07-27T10:00:00Z",
+  "end_time": "2026-07-27T11:00:00Z"
 }
 
 ### Get bookings

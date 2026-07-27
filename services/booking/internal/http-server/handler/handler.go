@@ -34,7 +34,7 @@ type PortsProvider interface {
 }
 
 type BookingProvider interface {
-	CreateBooking(ctx context.Context, booking domain.Booking) (domain.Booking, error)
+	CreateBooking(ctx context.Context, booking domain.Booking, email string) (domain.Booking, error)
 	GetBookings(ctx context.Context, userID uuid.UUID, limit, offset int) ([]domain.Booking, error)
 	GetBooking(ctx context.Context, userID, bookingID uuid.UUID) (domain.BookingDetails, error)
 	CancelBooking(ctx context.Context, userID, bookingID uuid.UUID) (domain.Booking, error)
@@ -107,4 +107,13 @@ func getUserID(ctx context.Context) (uuid.UUID, error) {
 	}
 
 	return claims.UserID, nil
+}
+
+func getUserEmail(ctx context.Context) (string, error) {
+	claims, err := middleware.GetClaims(ctx)
+	if err != nil {
+		return "", err
+	}
+
+	return claims.Email, nil
 }

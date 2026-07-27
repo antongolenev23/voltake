@@ -12,18 +12,20 @@ import (
 func (s *Service) CreateBooking(
 	ctx context.Context,
 	booking domain.Booking,
+	email string,
 ) (domain.Booking, error) {
 	const op = "service.CreateBooking"
 
 	if err := booking.Validate(s.cfg.Booking.MinDuration, s.cfg.Booking.MaxDuration); err != nil {
-		return domain.Booking{}, fmt.Errorf("%s: %w", op, err)
+		return domain.Booking{}, err
 	}
 
 	booking.ReservedUntil = booking.EndTime.Add(
 		s.cfg.Booking.Buffer,
 	)
 
-	created, err := s.repository.CreateBooking(ctx, booking)
+	created, err := s.repository.CreateBooking(ctx, booking, email)
+
 	if err != nil {
 		return domain.Booking{}, fmt.Errorf("%s: %w", op, err)
 	}

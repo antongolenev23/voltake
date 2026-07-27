@@ -1,11 +1,9 @@
-package worker
+package bookingcomplete
 
 import (
 	"context"
 	"log/slog"
 	"time"
-
-	"github.com/antongolenev23/voltake-services/services/booking/internal/config"
 )
 
 type BookingCompleteRepository interface {
@@ -13,23 +11,31 @@ type BookingCompleteRepository interface {
 }
 
 type BookingComplete struct {
-	repo BookingCompleteRepository
-	cfg  *config.BookingCompleteWorker
+	repo     BookingCompleteRepository
+	interval time.Duration
 }
 
 func NewBookingCompleteWorker(
 	repo BookingCompleteRepository,
-	cfg *config.BookingCompleteWorker,
+	interval time.Duration,
 ) *BookingComplete {
 	return &BookingComplete{
-		repo: repo,
-		cfg:  cfg,
+		repo:     repo,
+		interval: interval,
 	}
 }
 
-func (w *BookingComplete) Start(ctx context.Context, log *slog.Logger) {
+func (w *BookingComplete) Start(
+	ctx context.Context,
+	log *slog.Logger,
+) {
+	const op = "worker.BookingComplete"
 
-	ticker := time.NewTicker(w.cfg.Interval)
+	log = log.With(
+		slog.String("operation", op),
+	)
+
+	ticker := time.NewTicker(w.interval)
 	defer ticker.Stop()
 
 	log.Info("booking complete worker started")
@@ -40,28 +46,25 @@ func (w *BookingComplete) Start(ctx context.Context, log *slog.Logger) {
 		case <-ticker.C:
 
 			count, err := w.repo.CompleteActiveBookings(ctx)
+
 			if err != nil {
 				log.Error(
 					"complete active bookings failed",
-					"error",
-					err,
+					slog.String("error", err.Error()),
 				)
-
 				continue
 			}
 
 			if count > 0 {
 				log.Info(
 					"bookings completed",
-					"count",
-					count,
+					slog.Int64("count", count),
 				)
 			}
 
 		case <-ctx.Done():
 
 			log.Info("booking complete worker stopped")
-
 			return
 		}
 	}

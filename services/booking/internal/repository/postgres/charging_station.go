@@ -280,17 +280,24 @@ func (p *Postgres) CreateStation(
 			owner_id,
 			name,
 			address,
-			latitude,
-			longitude
+			location
 		)
-		VALUES ($1, $2, $3, $4, $5)
+		VALUES (
+			$1,
+			$2,
+			$3,
+			ST_SetSRID(
+				ST_MakePoint($4, $5),
+				4326
+			)::geography
+		)
 		RETURNING
 			id,
 			owner_id,
 			name,
 			address,
-			latitude,
-			longitude,
+			ST_Y(location::geometry),
+			ST_X(location::geometry),
 			created_at
 	`
 
@@ -302,8 +309,8 @@ func (p *Postgres) CreateStation(
 		station.OwnerID,
 		station.Name,
 		station.Address,
-		station.Latitude,
 		station.Longitude,
+		station.Latitude,
 	).Scan(
 		&createdStation.ID,
 		&createdStation.OwnerID,
@@ -315,11 +322,7 @@ func (p *Postgres) CreateStation(
 	)
 
 	if err != nil {
-		return domain.ChargingStation{}, fmt.Errorf(
-			"%s: %w",
-			op,
-			err,
-		)
+		return domain.ChargingStation{}, fmt.Errorf("%s: %w", op, err)
 	}
 
 	return createdStation, nil

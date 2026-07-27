@@ -9,23 +9,13 @@ import (
 	"github.com/joho/godotenv"
 )
 
-type Config struct {
-	Env         string `yaml:"env" env-required:"true"`
+type ConfigAPI struct {
+	Env         string `env:"ENV" env-required:"true"`
 	Repository  ConfigRepository
 	HTTPServer  ConfigHTTPServer  `yaml:"http_server"`
 	AuthService ConfigAuthService `yaml:"auth_service"`
 	JWT         ConfigJWT
 	DomainRules ConfigDomainRules `yaml:"domain_rules"`
-	Worker      ConfigWorker      `yaml:"worker"`
-}
-
-type ConfigRepository struct {
-	Host     string `env:"BOOKING_REPOSITORY_HOST" env-required:"true"`
-	Port     int    `env:"BOOKING_REPOSITORY_PORT" env-required:"true"`
-	User     string `env:"BOOKING_REPOSITORY_USER" env-required:"true"`
-	Password string `env:"BOOKING_REPOSITORY_PASSWORD" env-required:"true"`
-	Name     string `env:"BOOKING_REPOSITORY_NAME" env-required:"true"`
-	SSLMode  string `env:"BOOKING_REPOSITORY_SSLMODE" env-required:"true"`
 }
 
 type ConfigHTTPServer struct {
@@ -44,19 +34,6 @@ type ConfigJWT struct {
 	Secret string        `env:"JWT_SECRET" env-required:"true"`
 }
 
-type ConfigWorker struct {
-	BookingExpire   BookingExpireWorker   `yaml:"booking_expire_worker"`
-	BookingComplete BookingCompleteWorker `yaml:"booking_complete_worker"`
-}
-
-type BookingExpireWorker struct {
-	Interval time.Duration `yaml:"interval" env-default:"30s"`
-}
-
-type BookingCompleteWorker struct {
-	Interval time.Duration `yaml:"interval" env-default:"30s"`
-}
-
 type ConfigDomainRules struct {
 	Booking BookingConfig `yaml:"booking"`
 }
@@ -68,7 +45,7 @@ type BookingConfig struct {
 	CheckInTimeout time.Duration `yaml:"check_in_timeout" env-default:"15m"`
 }
 
-func MustLoad() *Config {
+func MustLoadAPIConfig() *ConfigAPI {
 	_ = godotenv.Load()
 
 	const configPathEnvVar = "BOOKING_CONFIG_PATH"
@@ -81,10 +58,10 @@ func MustLoad() *Config {
 		log.Fatalf("config file is not exists: %s", configPath)
 	}
 
-	cfg := &Config{}
+	cfg := &ConfigAPI{}
 
 	if err := cleanenv.ReadConfig(configPath, cfg); err != nil {
-		log.Fatalf("config(%s) read error: %s", configPath, err)
+		log.Fatalf("config read error: %s", err)
 	}
 
 	return cfg

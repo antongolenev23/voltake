@@ -2,14 +2,14 @@ package main
 
 import (
 	"github.com/antongolenev23/voltake-services/pkg/logger"
-	"github.com/antongolenev23/voltake-services/services/booking/internal/app"
 	"github.com/antongolenev23/voltake-services/services/booking/internal/config"
+	"github.com/antongolenev23/voltake-services/services/booking/internal/worker"
 )
 
 func main() {
-	cfg := config.MustLoad()
+	cfg := config.MustLoadWorkerConfig()
 	log := logger.MustInit(cfg.Env)
 
-	app := app.New(cfg, log)
-	app.Run()
+	worker := worker.New(cfg, log)
+	worker.Run()
 }

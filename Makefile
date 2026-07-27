@@ -64,4 +64,4 @@ down:
 	docker compose --env-file $(ENV_FILE) -f $(COMPOSE_FILE) down
 
 logs:
-	docker compose --env-file $(ENV_FILE) -f $(COMPOSE_FILE) logs -f
+	docker compose --env-file $(ENV_FILE) -f $(COMPOSE_FILE) logs -f $(SERVICE)

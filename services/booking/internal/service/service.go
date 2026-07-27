@@ -26,7 +26,7 @@ type PortsRepository interface {
 }
 
 type BookingRepository interface {
-	CreateBooking(ctx context.Context, booking domain.Booking) (domain.Booking, error)
+	CreateBooking(ctx context.Context, booking domain.Booking, email string) (domain.Booking, error)
 	GetBookings(ctx context.Context, userID uuid.UUID, limit, offset int) ([]domain.Booking, error)
 	GetBooking(ctx context.Context, userID, bookingID uuid.UUID) (domain.BookingDetails, error)
 	CancelBooking(ctx context.Context, userID, bookingID uuid.UUID) (domain.Booking, error)

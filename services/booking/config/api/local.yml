@@ -1,5 +1,3 @@
-env: "local"
-
 http_server:
   address: ":8080"
   request_read_timeout: "5s"

@@ -18,11 +18,17 @@ import (
 
 func (h *Handler) CreateBooking(w http.ResponseWriter, r *http.Request) {
 	const op = "handler.CreateBooking"
-	const maxRequestBodySize = 1 * 1024 // 1 KB
+	const maxRequestBodySize = 1 * 1024
 
 	log := logger.WithRequestContext(r.Context(), h.Log, op)
 
 	userID, err := getUserID(r.Context())
+	if err != nil {
+		http.Error(w, "unauthorized", http.StatusUnauthorized)
+		return
+	}
+
+	email, err := getUserEmail(r.Context())
 	if err != nil {
 		http.Error(w, "unauthorized", http.StatusUnauthorized)
 		return
@@ -35,6 +41,7 @@ func (h *Handler) CreateBooking(w http.ResponseWriter, r *http.Request) {
 	}
 
 	var req dto.BookingRequest
+
 	if err := decodeJSONBody(w, r, &req, maxRequestBodySize); err != nil {
 		handleJSONDecodeError(w, log, err)
 		return
@@ -45,30 +52,37 @@ func (h *Handler) CreateBooking(w http.ResponseWriter, r *http.Request) {
 	ctx, cancel := context.WithTimeout(r.Context(), 5*time.Second)
 	defer cancel()
 
-	created, err := h.service.CreateBooking(ctx, booking)
+	created, err := h.service.CreateBooking(ctx, booking, email)
 	if err != nil {
 		switch {
-		case errors.Is(err, domain.ErrBookingConflict),
-			errors.Is(err, domain.ErrPortUnavailable):
-			http.Error(w, err.Error(), http.StatusConflict)
+		case errors.Is(err, domain.ErrBookingConflict):
+			http.Error(w, "port is already booked for selected time", http.StatusConflict)
+
+		case errors.Is(err, domain.ErrPortUnavailable):
+			http.Error(w, "port unavailable", http.StatusConflict)
 
 		case errors.Is(err, domain.ErrPortNotFound):
-			http.Error(w, err.Error(), http.StatusNotFound)
+			http.Error(w, "port not found", http.StatusNotFound)
 
 		case isBookingValidationError(err):
 			http.Error(w, err.Error(), http.StatusBadRequest)
 
 		default:
-			log.Error("failed to create booking", slog.String("error", err.Error()))
+			log.Error("failed to create booking",
+				slog.String("error", err.Error()))
+
 			http.Error(w, "internal error", http.StatusInternalServerError)
 		}
+
 		return
 	}
+
+	resp := dto.NewBookingResponse(created)
 
 	w.Header().Set("Content-Type", "application/json")
 	w.WriteHeader(http.StatusCreated)
 
-	if err := json.NewEncoder(w).Encode(dto.NewBookingResponse(created)); err != nil {
+	if err = json.NewEncoder(w).Encode(resp); err != nil {
 		log.Error("failed to encode response", slog.String("error", err.Error()))
 	}
 }
