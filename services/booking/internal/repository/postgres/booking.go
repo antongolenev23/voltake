@@ -11,7 +11,7 @@ import (
 	"github.com/jackc/pgx/v5/pgconn"
 
 	"github.com/antongolenev23/voltake-services/services/booking/internal/domain"
-	"github.com/antongolenev23/voltake-services/services/booking/internal/repository/dto"
+	"github.com/antongolenev23/voltake-services/services/booking/internal/rabbitmq"
 )
 
 func (p *Postgres) CreateBooking(
@@ -100,7 +100,7 @@ func (p *Postgres) CreateBooking(
 	}
 
 	// outbox event
-	payload := dto.BookingCreatedPayload{
+	payload := rabbitmq.BookingCreatedPayload{
 		BookingID: result.ID,
 		Email:     email,
 		StartTime: result.StartTime,

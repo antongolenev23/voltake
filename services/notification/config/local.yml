@@ -1,0 +1,9 @@
+rabbitmq:
+  queue: booking.events
+
+
+smtp:
+  host: smtp.example.com
+  port: 587
+  user: ""
+  password: ""
