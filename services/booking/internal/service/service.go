@@ -30,6 +30,7 @@ type BookingRepository interface {
 	GetBookings(ctx context.Context, userID uuid.UUID, limit, offset int) ([]domain.Booking, error)
 	GetBooking(ctx context.Context, userID, bookingID uuid.UUID) (domain.BookingDetails, error)
 	CancelBooking(ctx context.Context, userID, bookingID uuid.UUID) (domain.Booking, error)
+	ConfirmBooking(ctx context.Context, bookingID uuid.UUID) error
 }
 
 type Repository interface {

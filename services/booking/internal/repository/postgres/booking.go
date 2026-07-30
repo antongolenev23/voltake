@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"time"
 
 	"github.com/google/uuid"
 	"github.com/jackc/pgx/v5"
@@ -148,7 +149,6 @@ func (p *Postgres) GetBookings(
 	const query = `
 		SELECT
 			id,
-			user_id,
 			port_id,
 			start_time,
 			end_time,
@@ -157,7 +157,7 @@ func (p *Postgres) GetBookings(
 			updated_at
 		FROM bookings
 		WHERE user_id = $1
-		ORDER BY start_time DESC
+		ORDER BY start_time
 		LIMIT $2 OFFSET $3
 	`
 
@@ -335,4 +335,97 @@ func (p *Postgres) CancelBooking(
 	}
 
 	return booking, nil
+}
+
+func (p *Postgres) ConfirmBooking(
+	ctx context.Context,
+	bookingID uuid.UUID,
+) error {
+	const op = "postgres.ConfirmBooking"
+
+	tx, err := p.db.Begin(ctx)
+	if err != nil {
+		return fmt.Errorf("%s: begin tx: %w", op, err)
+	}
+
+	defer tx.Rollback(ctx)
+
+	var (
+		status    domain.BookingStatus
+		startTime time.Time
+	)
+
+	const selectQuery = `
+		SELECT
+			status,
+			start_time
+		FROM bookings
+		WHERE id = $1
+		FOR UPDATE
+	`
+
+	err = tx.QueryRow(
+		ctx,
+		selectQuery,
+		bookingID,
+	).Scan(
+		&status,
+		&startTime,
+	)
+
+	if errors.Is(err, pgx.ErrNoRows) {
+		return domain.ErrBookingNotFound
+	}
+
+	if err != nil {
+		return fmt.Errorf(
+			"%s: select booking: %w",
+			op,
+			err,
+		)
+	}
+
+	switch status {
+	case domain.BookingStatusCancelled:
+		return domain.ErrBookingCancelled
+
+	case domain.BookingStatusActive:
+		return domain.ErrBookingAlreadyConfirmed
+	}
+
+	if time.Now().Before(startTime) {
+		return domain.ErrBookingTooEarly
+	}
+
+	const updateQuery = `
+		UPDATE bookings
+		SET
+			status = 'active',
+			updated_at = NOW()
+		WHERE id = $1
+	`
+
+	_, err = tx.Exec(
+		ctx,
+		updateQuery,
+		bookingID,
+	)
+
+	if err != nil {
+		return fmt.Errorf(
+			"%s: update booking: %w",
+			op,
+			err,
+		)
+	}
+
+	if err := tx.Commit(ctx); err != nil {
+		return fmt.Errorf(
+			"%s: commit: %w",
+			op,
+			err,
+		)
+	}
+
+	return nil
 }

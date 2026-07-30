@@ -76,9 +76,10 @@ func (p *Publisher) Publish(
 		false,
 		false,
 		amqp091.Publishing{
-			ContentType: "application/json",
-			Body:        event.Payload,
-			MessageId:   event.ID.String(),
+			ContentType:  "application/json",
+			Body:         event.Payload,
+			MessageId:    event.ID.String(),
+			DeliveryMode: amqp091.Persistent,
 		},
 	)
 

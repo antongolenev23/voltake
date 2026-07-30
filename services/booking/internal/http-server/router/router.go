@@ -62,6 +62,7 @@ func New(h *handler.Handler, cfg *config.ConfigJWT) *chi.Mux {
 		r.Route("/bookings", func(r chi.Router) {
 			r.Get("/", h.GetBookings)
 			r.Get("/{bookingID}", h.GetBooking)
+			r.Post("/{bookingID}/confirm", h.ConfirmBooking)
 			r.Patch("/{bookingID}/cancel", h.CancelBooking)
 		})
 	})

@@ -80,3 +80,17 @@ func (s *Service) CancelBooking(
 
 	return booking, nil
 }
+
+func (s *Service) ConfirmBooking(
+	ctx context.Context,
+	bookingID uuid.UUID,
+) error {
+
+	const op = "service.ConfirmBooking"
+
+	if err := s.repository.ConfirmBooking(ctx, bookingID); err != nil {
+		return fmt.Errorf("%s: %w", op, err)
+	}
+
+	return nil
+}

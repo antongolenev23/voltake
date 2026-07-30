@@ -12,6 +12,7 @@ const (
 	BookingStatusBooked    BookingStatus = "booked"
 	BookingStatusCancelled BookingStatus = "cancelled"
 	BookingStatusCompleted BookingStatus = "completed"
+	BookingStatusActive    BookingStatus = "active"
 )
 
 type Booking struct {

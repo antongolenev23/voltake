@@ -111,6 +111,7 @@ func (s *Sender) send(
 		mail.WithSMTPAuth(mail.SMTPAuthPlain),
 		mail.WithUsername(s.user),
 		mail.WithPassword(s.password),
+		mail.WithTLSPortPolicy(mail.TLSMandatory),
 	)
 
 	if err != nil {

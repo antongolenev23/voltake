@@ -88,8 +88,6 @@ func (a *App) Run() {
 			)
 
 			os.Exit(1)
-
-			// add reconnect
 		}
 
 	}()

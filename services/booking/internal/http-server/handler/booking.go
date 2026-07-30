@@ -221,3 +221,41 @@ func isBookingValidationError(err error) bool {
 		errors.Is(err, domain.ErrInvalidBookingPeriod) ||
 		errors.Is(err, domain.ErrInvalidBookingTime)
 }
+
+func (h *Handler) ConfirmBooking(w http.ResponseWriter, r *http.Request) {
+	const op = "handler.ConfirmBooking"
+
+	log := logger.WithRequestContext(r.Context(), h.Log, op)
+
+	bookingID, err := uuid.Parse(chi.URLParam(r, "bookingID"))
+	if err != nil {
+		http.Error(w, "invalid booking id", http.StatusBadRequest)
+		return
+	}
+
+	ctx, cancel := context.WithTimeout(r.Context(), 3*time.Second)
+	defer cancel()
+
+	err = h.service.ConfirmBooking(ctx, bookingID)
+
+	switch {
+	case err == nil:
+		w.WriteHeader(http.StatusNoContent)
+
+	case errors.Is(err, domain.ErrBookingNotFound):
+		http.Error(w, "booking not found", http.StatusNotFound)
+
+	case errors.Is(err, domain.ErrBookingTooEarly):
+		http.Error(w, "booking has not started yet", http.StatusConflict)
+
+	case errors.Is(err, domain.ErrBookingAlreadyConfirmed):
+		http.Error(w, "booking already confirmed", http.StatusConflict)
+
+	case errors.Is(err, domain.ErrBookingCancelled):
+		http.Error(w, "booking cancelled", http.StatusConflict)
+
+	default:
+		log.Error("failed to confirm booking", "error", err)
+		http.Error(w, "internal server error", http.StatusInternalServerError)
+	}
+}

@@ -185,10 +185,30 @@ services:
     volumes:
       - ../../services/booking/config/worker:/app/config
 
+  notification-service:
+    build:
+      context: ../../
+      dockerfile: services/notification/Dockerfile
+
+    command: ["./notification-service"]
+
+    env_file:
+      - ../../.env
+
+    depends_on:
+      rabbitmq:
+        condition: service_healthy
+
+    volumes:
+      - ../../services/notification/config:/app/config
+
+    restart: unless-stopped
 
   rabbitmq:
     image: rabbitmq:3-management
-    container_name: rabbitmq
+
+    volumes:
+      - rabbitmq_data:/var/lib/rabbitmq
 
     env_file:
       - ../../.env
@@ -211,3 +231,4 @@ services:
 volumes:
   auth_pgdata:
   booking_pgdata:
+  rabbitmq_data:

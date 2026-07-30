@@ -13,7 +13,7 @@ import (
 
 type BookingHandler struct {
 	emailer *email.Sender
-	log     *slog.Logger // do not set logger!!!
+	log     *slog.Logger
 }
 
 func NewBookingHandler(
