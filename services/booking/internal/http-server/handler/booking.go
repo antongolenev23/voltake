@@ -22,15 +22,13 @@ func (h *Handler) CreateBooking(w http.ResponseWriter, r *http.Request) {
 
 	log := logger.WithRequestContext(r.Context(), h.Log, op)
 
-	userID, err := getUserID(r.Context())
+	claims, err := getUserClaims(r.Context())
 	if err != nil {
-		http.Error(w, "unauthorized", http.StatusUnauthorized)
-		return
-	}
+		h.Log.Error("failed to get user claims",
+			slog.Any("error", err),
+		)
 
-	email, err := getUserEmail(r.Context())
-	if err != nil {
-		http.Error(w, "unauthorized", http.StatusUnauthorized)
+		http.Error(w, "internal error", http.StatusInternalServerError)
 		return
 	}
 
@@ -47,12 +45,12 @@ func (h *Handler) CreateBooking(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	booking := req.ToDomain(userID, portID)
+	booking := req.ToDomain(claims.UserID, portID)
 
 	ctx, cancel := context.WithTimeout(r.Context(), 5*time.Second)
 	defer cancel()
 
-	created, err := h.service.CreateBooking(ctx, booking, email)
+	created, err := h.service.CreateBooking(ctx, booking, claims.Email)
 	if err != nil {
 		switch {
 		case errors.Is(err, domain.ErrBookingConflict):
@@ -94,7 +92,8 @@ func (h *Handler) GetBookings(w http.ResponseWriter, r *http.Request) {
 
 	userID, err := getUserID(r.Context())
 	if err != nil {
-		http.Error(w, "unauthorized", http.StatusUnauthorized)
+		log.Error("failed to get userID", slog.String("error", err.Error()))
+		http.Error(w, "internal server error", http.StatusInternalServerError)
 		return
 	}
 
@@ -132,7 +131,8 @@ func (h *Handler) GetBooking(
 
 	userID, err := getUserID(r.Context())
 	if err != nil {
-		http.Error(w, "unauthorized", http.StatusUnauthorized)
+		log.Error("failed to get userID", slog.String("error", err.Error()))
+		http.Error(w, "internal server error", http.StatusInternalServerError)
 		return
 	}
 
@@ -180,7 +180,8 @@ func (h *Handler) CancelBooking(
 
 	userID, err := getUserID(r.Context())
 	if err != nil {
-		http.Error(w, "unauthorized", http.StatusUnauthorized)
+		log.Error("failed to get userID", slog.String("error", err.Error()))
+		http.Error(w, "internal server error", http.StatusInternalServerError)
 		return
 	}
 
@@ -229,6 +230,7 @@ func (h *Handler) ConfirmBooking(w http.ResponseWriter, r *http.Request) {
 
 	bookingID, err := uuid.Parse(chi.URLParam(r, "bookingID"))
 	if err != nil {
+		log.Info("invalid booking id", "booking_id", chi.URLParam(r, "bookingID"))
 		http.Error(w, "invalid booking id", http.StatusBadRequest)
 		return
 	}
@@ -240,22 +242,39 @@ func (h *Handler) ConfirmBooking(w http.ResponseWriter, r *http.Request) {
 
 	switch {
 	case err == nil:
+		log.Info("booking confirmed successfully", "booking_id", bookingID)
 		w.WriteHeader(http.StatusNoContent)
 
 	case errors.Is(err, domain.ErrBookingNotFound):
+		log.Warn("booking not found", "booking_id", bookingID)
 		http.Error(w, "booking not found", http.StatusNotFound)
 
 	case errors.Is(err, domain.ErrBookingTooEarly):
+		log.Info("booking confirmation too early", "booking_id", bookingID)
 		http.Error(w, "booking has not started yet", http.StatusConflict)
 
 	case errors.Is(err, domain.ErrBookingAlreadyConfirmed):
+		log.Warn("booking already confirmed", "booking_id", bookingID)
 		http.Error(w, "booking already confirmed", http.StatusConflict)
 
 	case errors.Is(err, domain.ErrBookingCancelled):
+		log.Info(
+			"cannot confirm cancelled booking",
+			"booking_id",
+			bookingID,
+		)
+
 		http.Error(w, "booking cancelled", http.StatusConflict)
 
 	default:
-		log.Error("failed to confirm booking", "error", err)
+		log.Error(
+			"failed to confirm booking",
+			"booking_id",
+			bookingID,
+			"error",
+			err,
+		)
+
 		http.Error(w, "internal server error", http.StatusInternalServerError)
 	}
 }

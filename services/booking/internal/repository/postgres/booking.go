@@ -12,6 +12,7 @@ import (
 	"github.com/jackc/pgx/v5/pgconn"
 
 	"github.com/antongolenev23/voltake-services/services/booking/internal/domain"
+	contextutil "github.com/antongolenev23/voltake-services/services/booking/internal/pkg"
 	"github.com/antongolenev23/voltake-services/services/booking/internal/rabbitmq"
 )
 
@@ -113,19 +114,26 @@ func (p *Postgres) CreateBooking(
 		return domain.Booking{}, fmt.Errorf("%s: marshal payload: %w", op, err)
 	}
 
+	requestID, err := contextutil.GetRequestID(ctx)
+	if err != nil {
+		return domain.Booking{}, fmt.Errorf("%s: request id: %w", op, err)
+	}
+
 	_, err = tx.Exec(ctx, `
 		INSERT INTO outbox_events (
 			aggregate_type,
 			aggregate_id,
 			event_type,
-			payload
+			payload,
+			request_id
 		)
-		VALUES ($1, $2, $3, $4)
+		VALUES ($1, $2, $3, $4, $5)
 	`,
 		"booking",
 		result.ID,
 		"booking.created",
 		payloadJSON,
+		requestID,
 	)
 
 	if err != nil {

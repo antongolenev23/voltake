@@ -101,6 +101,23 @@ func handleJSONDecodeError(w http.ResponseWriter, log *slog.Logger, err error) {
 	http.Error(w, "invalid request body", http.StatusBadRequest)
 }
 
+type UserClaims struct {
+	UserID uuid.UUID
+	Email  string
+}
+
+func getUserClaims(ctx context.Context) (UserClaims, error) {
+	claims, err := middleware.GetClaims(ctx)
+	if err != nil {
+		return UserClaims{}, err
+	}
+
+	return UserClaims{
+		UserID: claims.UserID,
+		Email:  claims.Email,
+	}, nil
+}
+
 func getUserID(ctx context.Context) (uuid.UUID, error) {
 	claims, err := middleware.GetClaims(ctx)
 	if err != nil {
@@ -108,13 +125,4 @@ func getUserID(ctx context.Context) (uuid.UUID, error) {
 	}
 
 	return claims.UserID, nil
-}
-
-func getUserEmail(ctx context.Context) (string, error) {
-	claims, err := middleware.GetClaims(ctx)
-	if err != nil {
-		return "", err
-	}
-
-	return claims.Email, nil
 }

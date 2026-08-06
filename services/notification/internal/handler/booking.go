@@ -13,22 +13,20 @@ import (
 
 type BookingHandler struct {
 	emailer *email.Sender
-	log     *slog.Logger
 }
 
 func NewBookingHandler(
 	emailer *email.Sender,
-	log *slog.Logger,
 ) *BookingHandler {
 
 	return &BookingHandler{
 		emailer: emailer,
-		log:     log,
 	}
 }
 
 func (h *BookingHandler) Handle(
 	ctx context.Context,
+	log *slog.Logger,
 	msg amqp091.Delivery,
 ) error {
 
@@ -49,7 +47,7 @@ func (h *BookingHandler) Handle(
 
 	default:
 
-		h.log.Warn(
+		log.Warn(
 			"unknown event",
 			"type",
 			msg.RoutingKey,

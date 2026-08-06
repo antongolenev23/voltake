@@ -63,11 +63,9 @@ func (p *Postgres) GetPendingEvents(
 	rows, err := p.db.Query(ctx, `
 		SELECT
 			id,
-			aggregate_type,
-			aggregate_id,
 			event_type,
 			payload,
-			created_at
+			request_id
 		FROM outbox_events
 		WHERE processed_at IS NULL
 		ORDER BY created_at
@@ -86,11 +84,9 @@ func (p *Postgres) GetPendingEvents(
 
 		if err := rows.Scan(
 			&event.ID,
-			&event.AggregateType,
-			&event.AggregateID,
 			&event.EventType,
 			&event.Payload,
-			&event.CreatedAt,
+			&event.RequestID,
 		); err != nil {
 			return nil, fmt.Errorf("%s: scan: %w", op, err)
 		}

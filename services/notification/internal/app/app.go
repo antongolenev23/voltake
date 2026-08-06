@@ -6,7 +6,6 @@ import (
 	"os"
 	"os/signal"
 	"syscall"
-	"time"
 
 	"github.com/antongolenev23/voltake-services/services/notification/internal/config"
 	"github.com/antongolenev23/voltake-services/services/notification/internal/email"
@@ -49,7 +48,6 @@ func New(
 
 	bookingHandler := handler.NewBookingHandler(
 		emailer,
-		log,
 	)
 
 	return &App{
@@ -96,17 +94,10 @@ func (a *App) Run() {
 
 	a.log.Info("shutdown signal received")
 
-	shutdownCtx, cancel := context.WithTimeout(
-		context.Background(),
-		15*time.Second,
-	)
-
-	defer cancel()
-
-	a.shutdown(shutdownCtx)
+	a.shutdown()
 }
 
-func (a *App) shutdown(ctx context.Context) {
+func (a *App) shutdown() {
 
 	if err := a.consumer.Close(); err != nil {
 

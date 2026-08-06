@@ -10,6 +10,9 @@ import (
 	"github.com/rabbitmq/amqp091-go"
 
 	"github.com/antongolenev23/voltake-services/pkg/concurrency/semaphore"
+	"github.com/antongolenev23/voltake-services/pkg/logger"
+	"github.com/antongolenev23/voltake-services/pkg/rabbitmq/message"
+	"github.com/antongolenev23/voltake-services/pkg/types"
 	"github.com/antongolenev23/voltake-services/services/notification/internal/config"
 )
 
@@ -178,6 +181,7 @@ func (c *Consumer) connect() error {
 
 type Handler func(
 	ctx context.Context,
+	log *slog.Logger,
 	msg amqp091.Delivery,
 ) error
 
@@ -278,7 +282,22 @@ func (c *Consumer) consumeOnce(
 				)
 			}
 
-			if err := c.sem.Acquire(ctx); err != nil {
+			msgCtx := ctx
+
+			requestID, err := message.GetRequestID(msg)
+			if err != nil {
+				c.log.Error("failed to get request id", "error", err)
+			} else {
+				msgCtx = context.WithValue(
+					msgCtx,
+					types.RequestIDKey,
+					requestID,
+				)
+			}
+
+			msgLog := logger.WithRequestContext(msgCtx, c.log, "rabbitmq.Consumer")
+
+			if err := c.sem.Acquire(msgCtx); err != nil {
 
 				return fmt.Errorf(
 					"semaphore acquire: %w",
@@ -288,7 +307,7 @@ func (c *Consumer) consumeOnce(
 
 			c.wg.Add(1)
 
-			go func(msg amqp091.Delivery) {
+			go func(ctx context.Context, msg amqp091.Delivery) {
 
 				defer func() {
 
@@ -297,11 +316,11 @@ func (c *Consumer) consumeOnce(
 
 				}()
 
-				err := handler(ctx, msg)
+				err := handler(msgCtx, msgLog, msg)
 
 				if err != nil {
 
-					c.log.Error(
+					msgLog.Error(
 						"message processing failed",
 						"error",
 						err,
@@ -312,7 +331,7 @@ func (c *Consumer) consumeOnce(
 						true,
 					); nackErr != nil {
 
-						c.log.Error(
+						msgLog.Error(
 							"message nack failed",
 							"error",
 							nackErr,
@@ -324,7 +343,7 @@ func (c *Consumer) consumeOnce(
 
 				if err := msg.Ack(false); err != nil {
 
-					c.log.Error(
+					msgLog.Error(
 						"message ack failed",
 						"error",
 						err,
@@ -332,7 +351,7 @@ func (c *Consumer) consumeOnce(
 
 				}
 
-			}(msg)
+			}(msgCtx, msg)
 
 		case <-ctx.Done():
 

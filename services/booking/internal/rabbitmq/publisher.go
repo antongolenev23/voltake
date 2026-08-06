@@ -76,6 +76,9 @@ func (p *Publisher) Publish(
 		false,
 		false,
 		amqp091.Publishing{
+			Headers: amqp091.Table{
+				"request_id": event.RequestID.String(),
+			},
 			ContentType:  "application/json",
 			Body:         event.Payload,
 			MessageId:    event.ID.String(),

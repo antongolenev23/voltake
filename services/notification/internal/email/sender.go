@@ -94,7 +94,6 @@ func (s *Sender) send(
 	msg.Subject("Подтверждение бронирования")
 	msg.SetBodyString(mail.TypeTextHTML, html)
 
-	// Встраиваем QR в письмо
 	err := msg.EmbedReader(
 		"qrcode.png",
 		bytes.NewReader(qr),
