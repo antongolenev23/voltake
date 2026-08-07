@@ -23,7 +23,7 @@ func LoggerMiddleware(log *slog.Logger) func(next http.Handler) http.Handler {
 
 			ww := middleware.NewWrapResponseWriter(w, r.ProtoMajor)
 
-			start := time.Now()
+			start := time.Now().UTC()
 			defer func() {
 				entry.Info("request completed",
 					slog.Int("status_code", ww.Status()),

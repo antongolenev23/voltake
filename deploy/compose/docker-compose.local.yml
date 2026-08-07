@@ -222,10 +222,15 @@ services:
       - "15672:15672"
 
     healthcheck:
-      test: ["CMD", "rabbitmq-diagnostics", "-q", "ping"]
+      test:
+        [
+          "CMD-SHELL",
+          "rabbitmq-diagnostics -q ping && rabbitmq-diagnostics -q check_port_connectivity"
+        ]
       interval: 5s
       timeout: 5s
       retries: 10
+      start_period: 10s
 
 
 volumes:

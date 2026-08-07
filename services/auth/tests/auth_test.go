@@ -49,7 +49,7 @@ func NewValidUser() User {
 
 func NewWeakUser() User {
 	return User{
-		Email:    fmt.Sprintf("user_%d@test.com", time.Now().UnixNano()),
+		Email:    fmt.Sprintf("user_%d@test.com", time.Now().UTC().UnixNano()),
 		Password: "123",
 	}
 }

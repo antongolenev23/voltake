@@ -35,7 +35,7 @@ func NewChargingStation(id uuid.UUID, name, address string) *ChargingStation {
 		ID:        id,
 		Name:      name,
 		Address:   address,
-		CreatedAt: time.Now(),
+		CreatedAt: time.Now().UTC(),
 	}
 }
 

@@ -36,7 +36,7 @@ func (b Booking) Validate(minDuration, maxDuration time.Duration) error {
 		return ErrInvalidBookingPeriod
 	}
 
-	if b.StartTime.Before(time.Now()) {
+	if b.StartTime.Before(time.Now().UTC()) {
 		return ErrBookingInPast
 	}
 

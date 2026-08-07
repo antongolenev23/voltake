@@ -16,7 +16,7 @@ var (
 	ErrInvalidBookingTime       = errors.New("booking time must be aligned to 30 minutes")
 	ErrInvalidTimeRange         = errors.New("invalid time range")
 	ErrBookingAlreadyConfirmed  = errors.New("bookng already confirmed")
-	ErrBookingTooEarly          = errors.New("booking not started yet")
+	ErrBookingConfirmTooEarly   = errors.New("booking not started yet")
 	ErrBookingCancelled         = errors.New("booking cancelled")
 )
 

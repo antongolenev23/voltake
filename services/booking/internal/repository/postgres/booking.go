@@ -165,7 +165,18 @@ func (p *Postgres) GetBookings(
 			updated_at
 		FROM bookings
 		WHERE user_id = $1
-		ORDER BY start_time
+		ORDER BY
+			CASE status
+				WHEN 'active' THEN 0
+				WHEN 'booked' THEN 1
+				ELSE 2
+			END,
+			CASE
+				WHEN status IN ('active', 'booked') THEN start_time
+			END ASC,
+			CASE
+				WHEN status NOT IN ('active', 'booked') THEN start_time
+			END DESC
 		LIMIT $2 OFFSET $3
 	`
 
@@ -401,8 +412,8 @@ func (p *Postgres) ConfirmBooking(
 		return domain.ErrBookingAlreadyConfirmed
 	}
 
-	if time.Now().Before(startTime) {
-		return domain.ErrBookingTooEarly
+	if time.Now().UTC().Before(startTime) {
+		return domain.ErrBookingConfirmTooEarly
 	}
 
 	const updateQuery = `

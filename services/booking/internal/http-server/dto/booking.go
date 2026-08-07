@@ -17,8 +17,8 @@ func (r BookingRequest) ToDomain(userID, portID uuid.UUID) domain.Booking {
 	return domain.Booking{
 		UserID:    userID,
 		PortID:    portID,
-		StartTime: r.StartTime,
-		EndTime:   r.EndTime,
+		StartTime: r.StartTime.UTC(),
+		EndTime:   r.EndTime.UTC(),
 	}
 }
 

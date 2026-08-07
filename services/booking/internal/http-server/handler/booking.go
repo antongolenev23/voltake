@@ -75,6 +75,14 @@ func (h *Handler) CreateBooking(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
+	log.Info(
+		"booking created",
+		"booking_id", created.ID,
+		"user_id", created.UserID,
+		"start_time", created.StartTime,
+		"end_time", created.EndTime,
+	)
+
 	resp := dto.NewBookingResponse(created)
 
 	w.Header().Set("Content-Type", "application/json")
@@ -249,7 +257,7 @@ func (h *Handler) ConfirmBooking(w http.ResponseWriter, r *http.Request) {
 		log.Warn("booking not found", "booking_id", bookingID)
 		http.Error(w, "booking not found", http.StatusNotFound)
 
-	case errors.Is(err, domain.ErrBookingTooEarly):
+	case errors.Is(err, domain.ErrBookingConfirmTooEarly):
 		log.Info("booking confirmation too early", "booking_id", bookingID)
 		http.Error(w, "booking has not started yet", http.StatusConflict)
 

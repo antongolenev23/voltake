@@ -351,6 +351,8 @@ func (c *Consumer) consumeOnce(
 
 				}
 
+				msgLog.Info("message sent into SMTP server")
+
 			}(msgCtx, msg)
 
 		case <-ctx.Done():

@@ -19,7 +19,7 @@ func Logging(log *slog.Logger) grpc.UnaryServerInterceptor {
 		handler grpc.UnaryHandler,
 	) (any, error) {
 
-		start := time.Now()
+		start := time.Now().UTC()
 
 		resp, err := handler(ctx, req)
 

@@ -22,6 +22,6 @@ func NewChargingPort(id, stationID uuid.UUID, connectorType string, powerKW int)
 		ConnectorType: connectorType,
 		PowerKW:       powerKW,
 		IsActive:      true,
-		CreatedAt:     time.Now(),
+		CreatedAt:     time.Now().UTC(),
 	}
 }
