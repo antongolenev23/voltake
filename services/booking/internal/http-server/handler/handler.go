@@ -12,6 +12,7 @@ import (
 
 	authclient "github.com/antongolenev23/voltake-services/services/booking/internal/auth-client"
 	"github.com/antongolenev23/voltake-services/services/booking/internal/domain"
+	"github.com/antongolenev23/voltake-services/services/booking/internal/http-server/httputil"
 	"github.com/antongolenev23/voltake-services/services/booking/internal/http-server/middleware"
 )
 
@@ -91,14 +92,14 @@ func decodeJSONBody(w http.ResponseWriter, r *http.Request, dst any, maxSize int
 func handleJSONDecodeError(w http.ResponseWriter, log *slog.Logger, err error) {
 	if errors.Is(err, ErrRequestBodyTooLarge) {
 		log.Info("request body too large")
-		http.Error(w, "request body too large", http.StatusRequestEntityTooLarge)
+		httputil.WriteJSONError(w, "request body too large", http.StatusRequestEntityTooLarge, log)
 		return
 	}
 
 	log.Info("failed to decode request body",
 		slog.String("error", err.Error()),
 	)
-	http.Error(w, "invalid request body", http.StatusBadRequest)
+	httputil.WriteJSONError(w, "invalid request body", http.StatusBadRequest, log)
 }
 
 type UserClaims struct {

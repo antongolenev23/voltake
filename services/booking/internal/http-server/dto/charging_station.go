@@ -9,10 +9,10 @@ import (
 )
 
 type StationRequest struct {
-	Name      string  `json:"name"`
-	Address   string  `json:"address"`
-	Latitude  float64 `json:"latitude"`
-	Longitude float64 `json:"longitude"`
+	Name      string  `json:"name" example:"Fast Charge Berlin"`
+	Address   string  `json:"address" example:"Alexanderplatz 1, Berlin"`
+	Latitude  float64 `json:"latitude" example:"52.5200"`
+	Longitude float64 `json:"longitude" example:"13.4050"`
 }
 
 func (r *StationRequest) ToCreateDomain(

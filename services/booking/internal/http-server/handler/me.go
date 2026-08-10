@@ -7,9 +7,19 @@ import (
 
 	"github.com/antongolenev23/voltake-services/pkg/logger"
 	"github.com/antongolenev23/voltake-services/services/booking/internal/http-server/dto"
+	"github.com/antongolenev23/voltake-services/services/booking/internal/http-server/httputil"
 	"github.com/antongolenev23/voltake-services/services/booking/internal/http-server/middleware"
 )
 
+// GetMe
+// @Summary Get current user
+// @Description Returns information about the currently authenticated user.
+// @Tags users
+// @Produce json
+// @Security BearerAuth
+// @Success 200 {object} dto.MeResponse
+// @Failure 401 {object} httputil.ErrorResponse
+// @Router /users/me [get]
 func (h *Handler) GetMe(
 	w http.ResponseWriter,
 	r *http.Request,
@@ -22,7 +32,7 @@ func (h *Handler) GetMe(
 
 	if err != nil {
 		log.Info("failed to get claims", slog.String("error", err.Error()))
-		http.Error(w, "unauthorized", http.StatusUnauthorized)
+		httputil.WriteJSONError(w, "unauthorized", http.StatusUnauthorized, log)
 		return
 	}
 

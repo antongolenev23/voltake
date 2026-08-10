@@ -50,7 +50,7 @@ func New(cfg *config.ConfigAPI, log *slog.Logger) *App {
 	service := service.New(repository, &cfg.DomainRules)
 	handlerHTTP := handler.New(service, authClient, log)
 
-	r := router.New(handlerHTTP, &cfg.JWT)
+	r := router.New(handlerHTTP, cfg)
 
 	server := &http.Server{
 		Addr:         cfg.HTTPServer.Address,

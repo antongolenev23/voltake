@@ -12,8 +12,23 @@ import (
 
 	"github.com/antongolenev23/voltake-services/pkg/logger"
 	authclient "github.com/antongolenev23/voltake-services/services/booking/internal/auth-client"
+	"github.com/antongolenev23/voltake-services/services/booking/internal/http-server/httputil"
 )
 
+// Register
+// @Summary Register a new user
+// @Description Creates a new user account and returns a JWT token.
+// @Tags auth
+// @Accept json
+// @Produce json
+// @Param request body authclient.Credentials true "Registration credentials"
+// @Success 201 {object} authclient.AuthResponse
+// @Failure 400 {object} httputil.ErrorResponse
+// @Failure 413 {object} httputil.ErrorResponse
+// @Failure 409 {object} httputil.ErrorResponse
+// @Failure 500 {object} httputil.ErrorResponse
+// @Failure 504 {object} httputil.ErrorResponse
+// @Router /auth/register [post]
 func (h *Handler) Register(w http.ResponseWriter, r *http.Request) {
 	const op = "handler.Register"
 	const maxRequestBodySize = 1 * 1024 // 1 KB
@@ -45,6 +60,19 @@ func (h *Handler) Register(w http.ResponseWriter, r *http.Request) {
 	}
 }
 
+// Login
+// @Summary Login user
+// @Description Authenticates a user and returns a JWT token.
+// @Tags auth
+// @Accept json
+// @Produce json
+// @Param request body authclient.Credentials true "Login credentials"
+// @Success 200 {object} authclient.AuthResponse
+// @Failure 401 {object} httputil.ErrorResponse
+// @Failure 413 {object} httputil.ErrorResponse
+// @Failure 500 {object} httputil.ErrorResponse
+// @Failure 504 {object} httputil.ErrorResponse
+// @Router /auth/login [post]
 func (h *Handler) Login(w http.ResponseWriter, r *http.Request) {
 	const op = "handler.Login"
 	const maxRequestBodySize = 1 * 1024 // 1 KB
@@ -72,7 +100,7 @@ func (h *Handler) Login(w http.ResponseWriter, r *http.Request) {
 		log.Error("failed to encode response",
 			slog.String("error", err.Error()),
 		)
-		http.Error(w, "internal error", http.StatusInternalServerError)
+		httputil.WriteJSONError(w, "internal error", http.StatusInternalServerError, log)
 		return
 	}
 }
@@ -81,28 +109,28 @@ func handleRegisterError(err error, log *slog.Logger, w http.ResponseWriter) {
 	st, ok := status.FromError(err)
 	if !ok {
 		log.Error("failed to register", slog.String("error", err.Error()))
-		http.Error(w, "internal error", http.StatusInternalServerError)
+		httputil.WriteJSONError(w, "internal error", http.StatusInternalServerError, log)
 		return
 	}
 
 	switch st.Code() {
 	case codes.InvalidArgument:
 		log.Info("invalid register request", slog.String("error", st.Message()))
-		http.Error(w, "invalid register request", http.StatusBadRequest)
+		httputil.WriteJSONError(w, "invalid register request", http.StatusBadRequest, log)
 
 	case codes.AlreadyExists:
 		log.Info("user already exists", slog.String("error", st.Message()))
-		http.Error(w, "user already exists", http.StatusConflict)
+		httputil.WriteJSONError(w, "user already exists", http.StatusConflict, log)
 
 	case codes.DeadlineExceeded:
 		log.Error("auth service timeout",
 			slog.String("error", st.Message()),
 		)
-		http.Error(w, "service unavailable", http.StatusGatewayTimeout)
+		httputil.WriteJSONError(w, "service unavailable", http.StatusGatewayTimeout, log)
 
 	default:
 		log.Error("failed to register", slog.String("error", st.Message()))
-		http.Error(w, "internal error", http.StatusInternalServerError)
+		httputil.WriteJSONError(w, "internal error", http.StatusInternalServerError, log)
 	}
 }
 
@@ -110,23 +138,23 @@ func handleLoginError(err error, log *slog.Logger, w http.ResponseWriter) {
 	st, ok := status.FromError(err)
 	if !ok {
 		log.Error("failed to login", slog.String("error", err.Error()))
-		http.Error(w, "internal error", http.StatusInternalServerError)
+		httputil.WriteJSONError(w, "internal error", http.StatusInternalServerError, log)
 		return
 	}
 
 	switch st.Code() {
 	case codes.Unauthenticated:
 		log.Info("invalid credentials", slog.String("error", st.Message()))
-		http.Error(w, "invalid credentials", http.StatusUnauthorized)
+		httputil.WriteJSONError(w, "invalid credentials", http.StatusUnauthorized, log)
 
 	case codes.DeadlineExceeded:
 		log.Error("auth service timeout",
 			slog.String("error", st.Message()),
 		)
-		http.Error(w, "service unavailable", http.StatusGatewayTimeout)
+		httputil.WriteJSONError(w, "service unavailable", http.StatusGatewayTimeout, log)
 
 	default:
 		log.Error("failed to login", slog.String("error", st.Message()))
-		http.Error(w, "internal error", http.StatusInternalServerError)
+		httputil.WriteJSONError(w, "internal error", http.StatusInternalServerError, log)
 	}
 }

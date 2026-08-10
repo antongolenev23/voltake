@@ -37,9 +37,9 @@ func NewPortsResponse(ports []domain.ChargingPort) []PortResponse {
 }
 
 type PortRequest struct {
-	ConnectorType string `json:"connector_type"`
-	PowerKW       int    `json:"power_kw"`
-	IsActive      bool   `json:"is_active"`
+	ConnectorType string `json:"connector_type" example:"CCS2"`
+	PowerKW       int    `json:"power_kw" example:"150"`
+	IsActive      bool   `json:"is_active" example:"true"`
 }
 
 func (r PortRequest) ToCreateDomain(

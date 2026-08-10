@@ -65,3 +65,8 @@ down:
 
 logs:
 	docker compose --env-file $(ENV_FILE) -f $(COMPOSE_FILE) logs -f $(SERVICE)
+
+
+# BOOKING DOCS
+booking-swagger:
+	cd services/booking && swag init -g cmd/api/main.go

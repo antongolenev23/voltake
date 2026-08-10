@@ -9,8 +9,8 @@ import (
 )
 
 type BookingRequest struct {
-	StartTime time.Time `json:"start_time"`
-	EndTime   time.Time `json:"end_time"`
+	StartTime time.Time `json:"start_time" example:"2026-08-15T10:00:00Z"`
+	EndTime   time.Time `json:"end_time" example:"2026-08-15T11:00:00Z"`
 }
 
 func (r BookingRequest) ToDomain(userID, portID uuid.UUID) domain.Booking {

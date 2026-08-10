@@ -1,0 +1,1030 @@
+definitions:
+  authclient.AuthResponse:
+    properties:
+      jwtToken:
+        type: string
+    type: object
+  authclient.Credentials:
+    properties:
+      email:
+        type: string
+      password:
+        type: string
+    type: object
+  domain.BookingStatus:
+    enum:
+    - booked
+    - cancelled
+    - completed
+    - active
+    type: string
+    x-enum-varnames:
+    - BookingStatusBooked
+    - BookingStatusCancelled
+    - BookingStatusCompleted
+    - BookingStatusActive
+  dto.AvailabilityResponse:
+    properties:
+      date:
+        type: string
+      slots:
+        items:
+          $ref: '#/definitions/dto.AvailabilitySlotDTO'
+        type: array
+    type: object
+  dto.AvailabilitySlotDTO:
+    properties:
+      end_time:
+        type: string
+      start_time:
+        type: string
+    type: object
+  dto.BookingDetailsResponse:
+    properties:
+      created_at:
+        type: string
+      end_time:
+        type: string
+      id:
+        type: string
+      port:
+        $ref: '#/definitions/dto.PortDetailsResponse'
+      start_time:
+        type: string
+      status:
+        $ref: '#/definitions/domain.BookingStatus'
+      updated_at:
+        type: string
+    type: object
+  dto.BookingListResponse:
+    properties:
+      created_at:
+        type: string
+      end_time:
+        type: string
+      id:
+        type: string
+      port_id:
+        type: string
+      start_time:
+        type: string
+      status:
+        $ref: '#/definitions/domain.BookingStatus'
+    type: object
+  dto.BookingRequest:
+    properties:
+      end_time:
+        example: "2026-08-15T11:00:00Z"
+        type: string
+      start_time:
+        example: "2026-08-15T10:00:00Z"
+        type: string
+    type: object
+  dto.BookingResponse:
+    properties:
+      created_at:
+        type: string
+      end_time:
+        type: string
+      id:
+        type: string
+      port_id:
+        type: string
+      start_time:
+        type: string
+      status:
+        $ref: '#/definitions/domain.BookingStatus'
+      updated_at:
+        type: string
+    type: object
+  dto.MeResponse:
+    properties:
+      email:
+        type: string
+      is_admin:
+        type: boolean
+    type: object
+  dto.PortDetailsResponse:
+    properties:
+      connector_type:
+        type: string
+      created_at:
+        type: string
+      id:
+        type: string
+      is_active:
+        type: boolean
+      power_kw:
+        type: integer
+      station:
+        $ref: '#/definitions/dto.StationResponse'
+    type: object
+  dto.PortRequest:
+    properties:
+      connector_type:
+        example: CCS2
+        type: string
+      is_active:
+        example: true
+        type: boolean
+      power_kw:
+        example: 150
+        type: integer
+    type: object
+  dto.PortResponse:
+    properties:
+      connector_type:
+        type: string
+      created_at:
+        type: string
+      id:
+        type: string
+      is_active:
+        type: boolean
+      power_kw:
+        type: integer
+    type: object
+  dto.StationRequest:
+    properties:
+      address:
+        example: Alexanderplatz 1, Berlin
+        type: string
+      latitude:
+        example: 52.52
+        type: number
+      longitude:
+        example: 13.405
+        type: number
+      name:
+        example: Fast Charge Berlin
+        type: string
+    type: object
+  dto.StationResponse:
+    properties:
+      address:
+        type: string
+      createdAt:
+        type: string
+      id:
+        type: string
+      latitude:
+        type: number
+      longitude:
+        type: number
+      name:
+        type: string
+    type: object
+  dto.StationWithDetailsResponse:
+    properties:
+      address:
+        type: string
+      created_at:
+        type: string
+      id:
+        type: string
+      latitude:
+        type: number
+      longitude:
+        type: number
+      name:
+        type: string
+      ports:
+        items:
+          $ref: '#/definitions/dto.PortResponse'
+        type: array
+    type: object
+  httputil.ErrorResponse:
+    properties:
+      error:
+        type: string
+    type: object
+info:
+  contact: {}
+  description: Voltake booking service REST API
+  title: Booking Service API
+  version: "1.0"
+paths:
+  /auth/login:
+    post:
+      consumes:
+      - application/json
+      description: Authenticates a user and returns a JWT token.
+      parameters:
+      - description: Login credentials
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/authclient.Credentials'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/authclient.AuthResponse'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/httputil.ErrorResponse'
+        "413":
+          description: Request Entity Too Large
+          schema:
+            $ref: '#/definitions/httputil.ErrorResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/httputil.ErrorResponse'
+        "504":
+          description: Gateway Timeout
+          schema:
+            $ref: '#/definitions/httputil.ErrorResponse'
+      summary: Login user
+      tags:
+      - auth
+  /auth/register:
+    post:
+      consumes:
+      - application/json
+      description: Creates a new user account and returns a JWT token.
+      parameters:
+      - description: Registration credentials
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/authclient.Credentials'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Created
+          schema:
+            $ref: '#/definitions/authclient.AuthResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/httputil.ErrorResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/httputil.ErrorResponse'
+        "413":
+          description: Request Entity Too Large
+          schema:
+            $ref: '#/definitions/httputil.ErrorResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/httputil.ErrorResponse'
+        "504":
+          description: Gateway Timeout
+          schema:
+            $ref: '#/definitions/httputil.ErrorResponse'
+      summary: Register a new user
+      tags:
+      - auth
+  /bookings:
+    get:
+      description: Returns a paginated list of bookings belonging to the authenticated
+        user.
+      parameters:
+      - description: Number of bookings to return
+        in: query
+        name: limit
+        type: integer
+      - description: Number of bookings to skip
+        in: query
+        name: offset
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/dto.BookingListResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/httputil.ErrorResponse'
+        "504":
+          description: Gateway Timeout
+          schema:
+            $ref: '#/definitions/httputil.ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: Get user's bookings
+      tags:
+      - bookings
+  /bookings/{bookingID}:
+    get:
+      description: Returns a booking belonging to the authenticated user.
+      parameters:
+      - description: Booking ID (UUID)
+        example: 30bcd608-7f51-4e9b-a2d6-54eb29fff976
+        in: path
+        name: bookingID
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/dto.BookingDetailsResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/httputil.ErrorResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/httputil.ErrorResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/httputil.ErrorResponse'
+        "504":
+          description: Gateway Timeout
+          schema:
+            $ref: '#/definitions/httputil.ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: Get a booking
+      tags:
+      - bookings
+  /bookings/{bookingID}/cancel:
+    patch:
+      description: Cancels a booking belonging to the authenticated user.
+      parameters:
+      - description: Booking ID (UUID)
+        example: 30bcd608-7f51-4e9b-a2d6-54eb29fff976
+        in: path
+        name: bookingID
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/dto.BookingResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/httputil.ErrorResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/httputil.ErrorResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/httputil.ErrorResponse'
+        "504":
+          description: Gateway Timeout
+          schema:
+            $ref: '#/definitions/httputil.ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: Cancel a booking
+      tags:
+      - bookings
+  /bookings/{bookingID}/confirm:
+    post:
+      description: Confirms a booking after it has started.
+      parameters:
+      - description: Booking ID (UUID)
+        example: 30bcd608-7f51-4e9b-a2d6-54eb29fff976
+        in: path
+        name: bookingID
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "204":
+          description: No Content
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/httputil.ErrorResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/httputil.ErrorResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/httputil.ErrorResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/httputil.ErrorResponse'
+        "504":
+          description: Gateway Timeout
+          schema:
+            $ref: '#/definitions/httputil.ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: Confirm a booking
+      tags:
+      - bookings
+  /stations:
+    get:
+      description: Returns a list of charging stations with optional filtering, pagination,
+        and geographic search.
+      parameters:
+      - default: 20
+        description: Number of stations to return
+        example: 10
+        in: query
+        name: limit
+        type: integer
+      - default: 0
+        description: Number of stations to skip
+        example: 0
+        in: query
+        name: offset
+        type: integer
+      - description: Filter by connector type
+        example: CCS2
+        in: query
+        name: connector_type
+        type: string
+      - description: Minimum charging power in kW
+        example: 50
+        in: query
+        name: min_power_kw
+        type: integer
+      - description: Latitude
+        example: 52.52
+        in: query
+        name: lat
+        type: number
+      - description: Longitude
+        example: 13.405
+        in: query
+        name: lng
+        type: number
+      - description: Search radius in kilometers
+        example: 5
+        in: query
+        name: radius
+        type: number
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            items:
+              $ref: '#/definitions/dto.StationResponse'
+            type: array
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/httputil.ErrorResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/httputil.ErrorResponse'
+        "504":
+          description: Gateway Timeout
+          schema:
+            $ref: '#/definitions/httputil.ErrorResponse'
+      summary: Get charging stations
+      tags:
+      - stations
+    post:
+      consumes:
+      - application/json
+      description: Creates a new charging station. Requires administrator privileges.
+      parameters:
+      - description: Station data
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/dto.StationRequest'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Created
+          schema:
+            $ref: '#/definitions/dto.StationResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/httputil.ErrorResponse'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/httputil.ErrorResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/httputil.ErrorResponse'
+        "413":
+          description: Request Entity Too Large
+          schema:
+            $ref: '#/definitions/httputil.ErrorResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/httputil.ErrorResponse'
+        "504":
+          description: Gateway Timeout
+          schema:
+            $ref: '#/definitions/httputil.ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: Create a charging station
+      tags:
+      - stations
+  /stations/{stationID}:
+    delete:
+      description: Deletes an existing charging station. Requires administrator privileges.
+      parameters:
+      - description: Station ID
+        example: 550e8400-e29b-41d4-a716-446655440000
+        format: uuid
+        in: path
+        name: stationID
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "204":
+          description: No Content
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/httputil.ErrorResponse'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/httputil.ErrorResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/httputil.ErrorResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/httputil.ErrorResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/httputil.ErrorResponse'
+        "504":
+          description: Gateway Timeout
+          schema:
+            $ref: '#/definitions/httputil.ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: Delete a charging station
+      tags:
+      - stations
+    get:
+      description: Returns detailed information about a charging station.
+      parameters:
+      - description: Station ID (UUID)
+        example: 550e8400-e29b-41d4-a716-446655440000
+        in: path
+        name: stationID
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/dto.StationWithDetailsResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/httputil.ErrorResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/httputil.ErrorResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/httputil.ErrorResponse'
+        "504":
+          description: Gateway Timeout
+          schema:
+            $ref: '#/definitions/httputil.ErrorResponse'
+      summary: Get a charging station
+      tags:
+      - stations
+    put:
+      consumes:
+      - application/json
+      description: Updates an existing charging station. Requires administrator privileges.
+      parameters:
+      - description: Station ID
+        example: 550e8400-e29b-41d4-a716-446655440000
+        format: uuid
+        in: path
+        name: stationID
+        required: true
+        type: string
+      - description: Updated station data
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/dto.StationRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/dto.StationResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/httputil.ErrorResponse'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/httputil.ErrorResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/httputil.ErrorResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/httputil.ErrorResponse'
+        "413":
+          description: Request Entity Too Large
+          schema:
+            $ref: '#/definitions/httputil.ErrorResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/httputil.ErrorResponse'
+        "504":
+          description: Gateway Timeout
+          schema:
+            $ref: '#/definitions/httputil.ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: Update a charging station
+      tags:
+      - stations
+  /stations/{stationID}/ports:
+    post:
+      consumes:
+      - application/json
+      description: Creates a new charging port. Requires administrator privileges.
+      parameters:
+      - description: Station ID (UUID)
+        example: 550e8400-e29b-41d4-a716-446655440000
+        format: uuid
+        in: path
+        name: stationID
+        required: true
+        type: string
+      - description: Port data
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/dto.PortRequest'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Created
+          schema:
+            $ref: '#/definitions/dto.PortResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/httputil.ErrorResponse'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/httputil.ErrorResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/httputil.ErrorResponse'
+        "413":
+          description: Request Entity Too Large
+          schema:
+            $ref: '#/definitions/httputil.ErrorResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/httputil.ErrorResponse'
+        "504":
+          description: Gateway Timeout
+          schema:
+            $ref: '#/definitions/httputil.ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: Create a charging port
+      tags:
+      - ports
+  /stations/{stationID}/ports/{portID}:
+    delete:
+      description: Deletes a charging port. Requires administrator privileges.
+      parameters:
+      - description: Station ID (UUID)
+        example: 550e8400-e29b-41d4-a716-446655440000
+        format: uuid
+        in: path
+        name: stationID
+        required: true
+        type: string
+      - description: Port ID (UUID)
+        example: 6ba7b810-9dad-11d1-80b4-00c04fd430c8
+        format: uuid
+        in: path
+        name: portID
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "204":
+          description: No Content
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/httputil.ErrorResponse'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/httputil.ErrorResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/httputil.ErrorResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/httputil.ErrorResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/httputil.ErrorResponse'
+        "504":
+          description: Gateway Timeout
+          schema:
+            $ref: '#/definitions/httputil.ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: Delete a charging port
+      tags:
+      - ports
+  /stations/{stationID}/ports/{portID}/activate:
+    post:
+      description: Activates a charging port. Requires administrator privileges.
+      parameters:
+      - description: Station ID (UUID)
+        example: 550e8400-e29b-41d4-a716-446655440000
+        format: uuid
+        in: path
+        name: stationID
+        required: true
+        type: string
+      - description: Port ID (UUID)
+        example: 6ba7b810-9dad-11d1-80b4-00c04fd430c8
+        format: uuid
+        in: path
+        name: portID
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/dto.PortResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/httputil.ErrorResponse'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/httputil.ErrorResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/httputil.ErrorResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/httputil.ErrorResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/httputil.ErrorResponse'
+        "504":
+          description: Gateway Timeout
+          schema:
+            $ref: '#/definitions/httputil.ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: Activate a charging port
+      tags:
+      - ports
+  /stations/{stationID}/ports/{portID}/booking:
+    get:
+      description: Returns available booking slots for a charging port on the specified
+        date.
+      parameters:
+      - description: Station ID (UUID)
+        example: 550e8400-e29b-41d4-a716-446655440000
+        in: path
+        name: stationID
+        required: true
+        type: string
+      - description: Port ID (UUID)
+        example: 550e8400-e29b-41d4-a716-446655440001
+        in: path
+        name: portID
+        required: true
+        type: string
+      - description: Date in YYYY-MM-DD format
+        example: "2026-08-15"
+        in: query
+        name: date
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/dto.AvailabilityResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/httputil.ErrorResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/httputil.ErrorResponse'
+        "504":
+          description: Gateway Timeout
+          schema:
+            $ref: '#/definitions/httputil.ErrorResponse'
+      summary: Get free booking slots
+      tags:
+      - bookings
+    post:
+      consumes:
+      - application/json
+      description: Creates a new booking for a port for the specified time period.
+      parameters:
+      - description: Station ID (UUID)
+        example: 550e8400-e29b-41d4-a716-446655440000
+        in: path
+        name: stationID
+        required: true
+        type: string
+      - description: Port ID (UUID)
+        example: 550e8400-e29b-41d4-a716-446655440001
+        in: path
+        name: portID
+        required: true
+        type: string
+      - description: Booking time range
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/dto.BookingRequest'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Created
+          schema:
+            $ref: '#/definitions/dto.BookingResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/httputil.ErrorResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/httputil.ErrorResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/httputil.ErrorResponse'
+        "413":
+          description: Request Entity Too Large
+          schema:
+            $ref: '#/definitions/httputil.ErrorResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/httputil.ErrorResponse'
+        "504":
+          description: Gateway Timeout
+          schema:
+            $ref: '#/definitions/httputil.ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: Create a booking
+      tags:
+      - bookings
+  /stations/{stationID}/ports/{portID}/deactivate:
+    post:
+      description: Deactivates a charging port. Requires administrator privileges.
+      parameters:
+      - description: Station ID (UUID)
+        example: 550e8400-e29b-41d4-a716-446655440000
+        format: uuid
+        in: path
+        name: stationID
+        required: true
+        type: string
+      - description: Port ID (UUID)
+        example: 6ba7b810-9dad-11d1-80b4-00c04fd430c8
+        format: uuid
+        in: path
+        name: portID
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/dto.PortResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/httputil.ErrorResponse'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/httputil.ErrorResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/httputil.ErrorResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/httputil.ErrorResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/httputil.ErrorResponse'
+        "504":
+          description: Gateway Timeout
+          schema:
+            $ref: '#/definitions/httputil.ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: Deactivate a charging port
+      tags:
+      - ports
+  /users/me:
+    get:
+      description: Returns information about the currently authenticated user.
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/dto.MeResponse'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/httputil.ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: Get current user
+      tags:
+      - users
+securityDefinitions:
+  BearerAuth:
+    in: header
+    name: Authorization
+    type: apiKey
+swagger: "2.0"

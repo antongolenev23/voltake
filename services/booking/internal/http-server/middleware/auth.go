@@ -3,12 +3,15 @@ package middleware
 import (
 	"context"
 	"errors"
+	"log/slog"
 	"net/http"
 	"strings"
 
 	"github.com/golang-jwt/jwt/v5"
 
 	appjwt "github.com/antongolenev23/voltake-services/pkg/jwt"
+	"github.com/antongolenev23/voltake-services/pkg/logger"
+	"github.com/antongolenev23/voltake-services/services/booking/internal/http-server/httputil"
 )
 
 var ErrClaimsNotFound = errors.New("claims not found")
@@ -17,21 +20,24 @@ type contextKey string
 
 const ClaimsKey contextKey = "claims"
 
-func Auth(secret string) func(http.Handler) http.Handler {
+func Auth(secret string, log *slog.Logger) func(http.Handler) http.Handler {
 	return func(next http.Handler) http.Handler {
 		return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+			const op = "middleware.Auth"
+
+			log = logger.WithRequestContext(r.Context(), log, op)
 
 			authHeader := r.Header.Get("Authorization")
 
 			if authHeader == "" {
-				http.Error(w, "missing authorization header", http.StatusUnauthorized)
+				httputil.WriteJSONError(w, "missing authorization header", http.StatusUnauthorized, log)
 				return
 			}
 
 			tokenString := strings.TrimPrefix(authHeader, "Bearer ")
 
 			if tokenString == authHeader {
-				http.Error(w, "invalid authorization format", http.StatusUnauthorized)
+				httputil.WriteJSONError(w, "invalid authorization format", http.StatusUnauthorized, log)
 				return
 			}
 
@@ -50,7 +56,7 @@ func Auth(secret string) func(http.Handler) http.Handler {
 			)
 
 			if err != nil || !token.Valid {
-				http.Error(w, "unauthorized", http.StatusUnauthorized)
+				httputil.WriteJSONError(w, "unauthorized", http.StatusUnauthorized, log)
 				return
 			}
 
@@ -75,21 +81,43 @@ func GetClaims(ctx context.Context) (*appjwt.Claims, error) {
 	return claims, nil
 }
 
-func IsAdmin(next http.Handler) http.Handler {
-	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+func IsAdmin(log *slog.Logger) func(http.Handler) http.Handler {
+	return func(next http.Handler) http.Handler {
+		return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 
-		claims, err := GetClaims(r.Context())
+			const op = "middleware.IsAdmin"
 
-		if err != nil {
-			http.Error(w, "unauthorized", http.StatusUnauthorized)
-			return
-		}
+			log = logger.WithRequestContext(r.Context(), log, op)
 
-		if !claims.IsAdmin {
-			http.Error(w, "forbidden", http.StatusForbidden)
-			return
-		}
+			claims, err := GetClaims(r.Context())
 
-		next.ServeHTTP(w, r)
-	})
+			if err != nil {
+				log.Error("failed to get claims",
+					slog.String("error", err.Error()),
+				)
+
+				httputil.WriteJSONError(
+					w,
+					"unauthorized",
+					http.StatusUnauthorized,
+					log,
+				)
+				return
+			}
+
+			if !claims.IsAdmin {
+				log.Warn("access denied: user is not admin")
+
+				httputil.WriteJSONError(
+					w,
+					"forbidden",
+					http.StatusForbidden,
+					log,
+				)
+				return
+			}
+
+			next.ServeHTTP(w, r)
+		})
+	}
 }
