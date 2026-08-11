@@ -202,8 +202,6 @@ services:
     volumes:
       - ../../services/notification/config:/app/config
 
-    restart: unless-stopped
-
   rabbitmq:
     image: rabbitmq:3-management
 

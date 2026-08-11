@@ -53,11 +53,11 @@ func (s *ChargingStation) Validate() error {
 	}
 
 	if s.Latitude < -90 || s.Latitude > 90 {
-		return errors.New("invalid latitude")
+		return ErrInvalidLatitude
 	}
 
 	if s.Longitude < -180 || s.Longitude > 180 {
-		return errors.New("invalid longitude")
+		return ErrInvalidLongitude
 	}
 
 	return nil

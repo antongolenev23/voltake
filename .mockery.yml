@@ -1,0 +1,9 @@
+packages:
+  github.com/antongolenev23/voltake-services/services/booking/internal/service:
+    config:
+      dir: "{{.InterfaceDir}}/mocks"
+      filename: "booking_repository.go"
+      structname: "MockBookingRepository"
+      pkgname: "mocks"
+    interfaces:
+      BookingRepository:

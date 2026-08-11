@@ -24,7 +24,7 @@ func (s *Service) CreateBooking(
 		s.cfg.Booking.Buffer,
 	)
 
-	created, err := s.repository.CreateBooking(ctx, booking, email)
+	created, err := s.bookingRepository.CreateBooking(ctx, booking, email)
 
 	if err != nil {
 		return domain.Booking{}, fmt.Errorf("%s: %w", op, err)
@@ -40,7 +40,7 @@ func (s *Service) GetBookings(
 ) ([]domain.Booking, error) {
 	const op = "service.GetBookings"
 
-	bookings, err := s.repository.GetBookings(ctx, userID, limit, offset)
+	bookings, err := s.bookingRepository.GetBookings(ctx, userID, limit, offset)
 
 	if err != nil {
 		return nil, fmt.Errorf("%s: %w", op, err)
@@ -56,7 +56,7 @@ func (s *Service) GetBooking(
 ) (domain.BookingDetails, error) {
 	const op = "service.GetBooking"
 
-	booking, err := s.repository.GetBooking(ctx, userID, bookingID)
+	booking, err := s.bookingRepository.GetBooking(ctx, userID, bookingID)
 
 	if err != nil {
 		return domain.BookingDetails{}, fmt.Errorf("%s: %w", op, err)
@@ -72,7 +72,7 @@ func (s *Service) CancelBooking(
 ) (domain.Booking, error) {
 	const op = "service.CancelBooking"
 
-	booking, err := s.repository.CancelBooking(ctx, userID, bookingID)
+	booking, err := s.bookingRepository.CancelBooking(ctx, userID, bookingID)
 
 	if err != nil {
 		return domain.Booking{}, fmt.Errorf("%s: %w", op, err)
@@ -88,7 +88,7 @@ func (s *Service) ConfirmBooking(
 
 	const op = "service.ConfirmBooking"
 
-	if err := s.repository.ConfirmBooking(ctx, bookingID); err != nil {
+	if err := s.bookingRepository.ConfirmBooking(ctx, bookingID); err != nil {
 		return fmt.Errorf("%s: %w", op, err)
 	}
 

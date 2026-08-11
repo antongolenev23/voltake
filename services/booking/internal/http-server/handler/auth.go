@@ -79,13 +79,15 @@ func (h *Handler) Login(w http.ResponseWriter, r *http.Request) {
 
 	log := logger.WithRequestContext(r.Context(), h.Log, op)
 
+	log.Debug("starts login request handling")
+
 	var req authclient.Credentials
 	if err := decodeJSONBody(w, r, &req, maxRequestBodySize); err != nil {
 		handleJSONDecodeError(w, log, err)
 		return
 	}
 
-	ctx, cancel := context.WithTimeout(r.Context(), 3*time.Second)
+	ctx, cancel := context.WithTimeout(r.Context(), 15*time.Second)
 	defer cancel()
 
 	resp, err := h.client.Login(ctx, req)

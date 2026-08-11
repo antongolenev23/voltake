@@ -47,6 +47,8 @@ test-auth:
 	$(COMPOSE) down 
 
 
+test-booking:
+	go test ./services/booking/...
 
 # ALL SERVICES CONTROL LOCAL
 COMPOSE_FILE=deploy/compose/docker-compose.local.yml
@@ -68,5 +70,9 @@ logs:
 
 
 # BOOKING DOCS
-booking-swagger:
+swagger-booking:
 	cd services/booking && swag init -g cmd/api/main.go
+
+# GENERATE MOCKS
+generate-mocks:
+	mockery

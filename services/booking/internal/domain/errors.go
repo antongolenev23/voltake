@@ -22,7 +22,9 @@ var (
 
 // Station errors
 var (
-	ErrStationNotFound = errors.New("station not found")
+	ErrStationNotFound  = errors.New("station not found")
+	ErrInvalidLatitude  = errors.New("invalid latitude")
+	ErrInvalidLongitude = errors.New("invalid longitude")
 )
 
 // Ports errors

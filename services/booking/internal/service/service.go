@@ -33,23 +33,23 @@ type BookingRepository interface {
 	ConfirmBooking(ctx context.Context, bookingID uuid.UUID) error
 }
 
-type Repository interface {
-	StationsRepository
-	PortsRepository
-	BookingRepository
-}
-
 type Service struct {
-	repository Repository
-	cfg        *config.ConfigDomainRules
+	stationsRepository StationsRepository
+	portsRepository    PortsRepository
+	bookingRepository  BookingRepository
+	cfg                *config.ConfigDomainRules
 }
 
 func New(
-	repository Repository,
+	stationsRepository StationsRepository,
+	portsRepository PortsRepository,
+	bookingRepository BookingRepository,
 	cfg *config.ConfigDomainRules,
 ) *Service {
 	return &Service{
-		repository: repository,
-		cfg:        cfg,
+		stationsRepository: stationsRepository,
+		portsRepository:    portsRepository,
+		bookingRepository:  bookingRepository,
+		cfg:                cfg,
 	}
 }

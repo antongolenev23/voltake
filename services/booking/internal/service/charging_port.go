@@ -29,7 +29,7 @@ func (s *Service) GetPortFreeBookingSlots(
 
 	dayEnd := dayStart.Add(24 * time.Hour)
 
-	bookings, err := s.repository.GetBookedIntervals(
+	bookings, err := s.portsRepository.GetBookedIntervals(
 		ctx,
 		portID,
 		dayStart,
@@ -57,7 +57,7 @@ func (s *Service) CreatePort(
 ) (domain.ChargingPort, error) {
 	const op = "service.CreatePort"
 
-	createdPort, err := s.repository.CreatePort(ctx, port)
+	createdPort, err := s.portsRepository.CreatePort(ctx, port)
 	if err != nil {
 		return domain.ChargingPort{}, fmt.Errorf("%s: %w", op, err)
 	}
@@ -72,7 +72,7 @@ func (s *Service) ActivatePort(
 ) (domain.ChargingPort, error) {
 	const op = "service.ActivatePort"
 
-	port, err := s.repository.SetPortActive(ctx, stationID, portID, true)
+	port, err := s.portsRepository.SetPortActive(ctx, stationID, portID, true)
 
 	if err != nil {
 		return domain.ChargingPort{}, fmt.Errorf("%s: %w", op, err)
@@ -88,7 +88,7 @@ func (s *Service) DeactivatePort(
 ) (domain.ChargingPort, error) {
 	const op = "service.DeactivatePort"
 
-	port, err := s.repository.SetPortActive(ctx, stationID, portID, false)
+	port, err := s.portsRepository.SetPortActive(ctx, stationID, portID, false)
 
 	if err != nil {
 		return domain.ChargingPort{}, fmt.Errorf("%s: %w", op, err)
@@ -104,7 +104,7 @@ func (s *Service) DeletePort(
 ) error {
 	const op = "service.DeletePort"
 
-	err := s.repository.DeletePort(
+	err := s.portsRepository.DeletePort(
 		ctx,
 		stationID,
 		portID,

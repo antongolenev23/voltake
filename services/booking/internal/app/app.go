@@ -47,7 +47,7 @@ func New(cfg *config.ConfigAPI, log *slog.Logger) *App {
 	}
 
 	repository := postgres.New(pgxpool)
-	service := service.New(repository, &cfg.DomainRules)
+	service := service.New(repository, repository, repository, &cfg.DomainRules)
 	handlerHTTP := handler.New(service, authClient, log)
 
 	r := router.New(handlerHTTP, cfg)

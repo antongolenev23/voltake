@@ -212,6 +212,16 @@ func (h *Handler) CreateStation(w http.ResponseWriter, r *http.Request) {
 
 	createdStation, err := h.service.CreateStation(ctx, station)
 	if err != nil {
+		if isValidationError(err) {
+			httputil.WriteJSONError(
+				w,
+				"invalid station data",
+				http.StatusBadRequest,
+				log,
+			)
+			return
+		}
+
 		if errors.Is(err, context.DeadlineExceeded) {
 			log.Error(
 				"create station timeout",
@@ -518,4 +528,12 @@ func parseStationFilter(q url.Values) (domain.StationFilter, error) {
 	}
 
 	return filter, nil
+}
+
+func isValidationError(err error) bool {
+	return errors.Is(err, domain.ErrStationNameEmpty) ||
+		errors.Is(err, domain.ErrInvalidOwnerID) ||
+		errors.Is(err, domain.ErrStationAddressEmpty) ||
+		errors.Is(err, domain.ErrInvalidLatitude) ||
+		errors.Is(err, domain.ErrInvalidLongitude)
 }

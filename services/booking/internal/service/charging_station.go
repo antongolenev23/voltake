@@ -15,7 +15,7 @@ func (s *Service) GetStations(
 ) ([]domain.ChargingStation, error) {
 	const op = "service.GetStations"
 
-	stations, err := s.repository.GetStations(ctx, filter)
+	stations, err := s.stationsRepository.GetStations(ctx, filter)
 	if err != nil {
 		return nil, fmt.Errorf("%s: %w", op, err)
 	}
@@ -29,7 +29,7 @@ func (s *Service) GetStation(
 ) (domain.ChargingStationDetails, error) {
 	const op = "service.GetStation"
 
-	station, err := s.repository.GetStation(ctx, id)
+	station, err := s.stationsRepository.GetStation(ctx, id)
 	if err != nil {
 		return domain.ChargingStationDetails{}, fmt.Errorf("%s: %w", op, err)
 	}
@@ -50,7 +50,7 @@ func (s *Service) CreateStation(
 		return createdStation, fmt.Errorf("%s: %w", op, err)
 	}
 
-	createdStation, err = s.repository.CreateStation(ctx, station)
+	createdStation, err = s.stationsRepository.CreateStation(ctx, station)
 	if err != nil {
 		return createdStation, fmt.Errorf("%s: %w", op, err)
 	}
@@ -71,7 +71,7 @@ func (s *Service) UpdateStation(
 		return updatedStation, fmt.Errorf("%s: %w", op, err)
 	}
 
-	updatedStation, err = s.repository.UpdateStation(ctx, station)
+	updatedStation, err = s.stationsRepository.UpdateStation(ctx, station)
 
 	if err != nil {
 		return updatedStation, fmt.Errorf("%s: %w", op, err)
@@ -87,7 +87,7 @@ func (s *Service) DeleteStation(
 ) error {
 	const op = "service.DeleteStation"
 
-	err := s.repository.DeleteStation(ctx, id, ownerID)
+	err := s.stationsRepository.DeleteStation(ctx, id, ownerID)
 
 	if err != nil {
 		return fmt.Errorf("%s: %w", op, err)

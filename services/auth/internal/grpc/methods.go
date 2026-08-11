@@ -51,6 +51,8 @@ func (s *serverAPI) Login(
 	const op = "grpc.Login"
 	log := logger.WithRequestContext(ctx, s.log, op)
 
+	log.Debug("starts login request handling")
+
 	token, err := s.auth.Login(ctx, req.GetEmail(), req.GetPassword())
 	if err != nil {
 		if errors.Is(err, domain.ErrUserNotFound) || errors.Is(err, domain.ErrInvalidPassword) {
